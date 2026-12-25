@@ -1,6 +1,8 @@
 import hashlib
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import unittest
@@ -97,7 +99,7 @@ class SiteTest(unittest.TestCase):
                 self.assertTrue(meta_content(html, name="description"), (lang, page))
                 self.assertTrue(title_of(html), (lang, page))
 
-    # --- mission facst and localized screen copy (see build_site.MISSIONS) ---
+    # --- mission facts and localized screen copy (see build_site.MISSIONS) ---
 
     def test_mission_goals_match_the_app_numbers_in_every_language(self):
         # lib/game/run.dart: crates(45, 27) · streak(60, 16) · dodge(75, 28).
@@ -142,6 +144,101 @@ class SiteTest(unittest.TestCase):
             self.assertIn(site.TASKS[lang]["endless"], play, lang)
             # the honest "web play is not ready" note stays
             self.assertIn(site.copy_for(lang)["play"], play, lang)
+
+    # The app build 14 ARB "ready" wording (= how to play, one line). A drift
+    # fails the test, and none of the pre-jump wording may survive anywhere.
+    APP_READY = {
+        "en": "Swipe sideways to smash crates. Swipe up to jump over rocks and catch floating gems.",
+        "ko": "좌우로 밀어 상자를 한꺼번에 부수세요. 위로 밀어 바위를 넘고 공중 보석을 잡으세요.",
+        "ja": "左右にスワイプして木箱を一気に壊そう。上にスワイプすると岩を飛び越えて空中の宝石を取れるよ。",
+        "zh-Hant": "左右滑動撞破整排木箱。向上滑動跳過岩石，收集空中的寶石。",
+        "es": "Desliza a los lados para romper cajas y hacia arriba para saltar rocas y atrapar gemas en el aire.",
+        "pt-BR": "Deslize para os lados para quebrar caixas e para cima para saltar sobre pedras e pegar gemas no ar.",
+        "fr": "Balayez de côté pour briser les caisses et vers le haut pour franchir les rochers et attraper les gemmes en vol.",
+        "de": "Wische seitwärts, um Kisten zu knacken. Wische hoch, um über Felsen zu springen und schwebende Edelsteine zu fangen.",
+        "id": "Geser ke samping untuk memecah peti. Geser ke atas untuk melompati batu dan meraih permata di udara.",
+        "th": "ปัดด้านข้างเพื่อชนลังทั้งแถว ปัดขึ้นเพื่อกระโดดข้ามหินและเก็บอัญมณีกลางอากาศ",
+        "vi": "Vuốt ngang để phá thùng. Vuốt lên để nhảy qua đá và nhặt đá quý trên không.",
+        "tr": "Sandıkları kırmak için yana, kayaları aşıp havadaki mücevherleri toplamak için yukarı kaydır.",
+    }
+    OLD_READY = (
+        "Hit crates. Steer clear of rocks.", "상자를 부수고 바위를 피하세요.",
+        "木箱を壊して岩を避けよう。", "打破木箱，避開岩石。", "Rompe cajas y evita las rocas.",
+        "Quebre caixas e evite as rochas.", "Brisez les caisses et évitez les rochers.",
+        "Zerstöre Kisten und meide Felsen.", "Pecahkan peti dan hindari batu.",
+        "ทำลายลังและหลบหิน", "Đập thùng và tránh đá.", "Sandıkları kır, kayalardan kaç.",
+    )
+
+    def test_ready_copy_matches_app_build14_in_every_language(self):
+        for lang in languages.SUPPORTED:
+            self.assertEqual(site.TASKS[lang]["ready"], self.APP_READY[lang], lang)
+            for page in ("", "play"):
+                text = html_unescape(self.files[site.route(lang, page)[1:] + "index.html"].decode())
+                self.assertIn(self.APP_READY[lang], text, (lang, page))
+
+    def test_old_ready_copy_is_gone_from_public(self):
+        for lang in languages.SUPPORTED:
+            for page in ("", "play"):
+                text = html_unescape(self.files[site.route(lang, page)[1:] + "index.html"].decode())
+                for old in self.OLD_READY:
+                    self.assertNotIn(old, text, (lang, page, old))
+
+    def test_language_auto_select_when_node_is_available(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node is not available to exercise assets/site.js")
+        script = r'''
+const fs = require("fs");
+const src = fs.readFileSync(process.env.SITE_JS, "utf8");
+function run({search = "", languages = ["en-US"], language = "en-US", saved = null}) {
+  const store = new Map();
+  if (saved !== null) store.set("ipe-language", saved);
+  const win = {
+    location: { pathname: "/", search, replace(url) { this.href = url; } },
+  };
+  const sandbox = {
+    window: win,
+    navigator: { languages, language },
+    localStorage: {
+      getItem: k => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+    },
+    URLSearchParams,
+    document: { getElementById: () => null },
+  };
+  const vm = require("vm");
+  vm.createContext(sandbox);
+  vm.runInContext(src, sandbox);
+  return win.location.href || null;
+}
+const cases = JSON.parse(process.argv[1]);
+const out = cases.map(c => run(c));
+process.stdout.write(JSON.stringify(out));
+'''.lstrip()
+        cases = [
+            {"language": "ko-KR", "languages": ["ko-KR"]},
+            {"language": "ja-JP", "languages": ["ja-JP"]},
+            {"language": "es-MX", "languages": ["es-MX"]},
+            {"language": "pt-PT", "languages": ["pt-PT"]},
+            {"language": "zh-TW", "languages": ["zh-TW"]},
+            {"language": "zh-CN", "languages": ["zh-CN"]},
+            {"language": "en-US", "languages": ["en-US", "ko-KR"]},
+            {"language": "en-US", "languages": ["ko-KR", "en-US"]},
+            {"language": "en-US", "languages": ["en-US"], "saved": "ko"},
+            {"language": "en-US", "languages": ["en-US"], "search": "?lang=ja"},
+            {"language": "en-US", "languages": ["en-US"], "search": "?lang=ko", "saved": "fr"},
+            {"language": "", "languages": [""], "saved": ""},
+        ]
+        result = subprocess.run(
+            [node, "-e", script, json.dumps(cases)],
+            capture_output=True, text=True,
+            env={**os.environ, "SITE_JS": str(ROOT / "assets" / "site.js")})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        expected = [
+            "/ko/", "/ja/", "/es/", "/pt-BR/", "/zh-Hant/", None,
+            None, "/ko/", "/ko/", "/ja/", "/ko/", None,
+        ]
+        self.assertEqual(json.loads(result.stdout), expected)
 
     def test_non_english_pages_have_no_english_fixed_screen_copy(self):
         # de/fr use "Mission" as their own word, so only check the phrases that

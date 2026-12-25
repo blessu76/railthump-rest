@@ -11,9 +11,14 @@ if (window.location.pathname === "/") {
   const supported = ["en", "ko", "ja", "zh-Hant", "es", "pt-BR", "fr", "de", "id", "th", "vi", "tr"];
   const params = new URLSearchParams(window.location.search);
   const requested = params.get("lang");
+  // Exact match first, then the kit's zh-Hant / pt rules, then the base
+  // language before "-" if it is supported (ko-KR → ko, ja-JP → ja, es-MX → es).
+  // zh (Simplified) stays unmatched on purpose and falls through to the next
+  // preference rather than being sent to zh-Hant.
   const normalize = value => supported.find(code => code.toLowerCase() === value.toLowerCase()) ||
     (value.toLowerCase().startsWith("zh-") && /hant|tw|hk|mo/i.test(value) ? "zh-Hant" : null) ||
-    (value.toLowerCase().startsWith("pt") ? "pt-BR" : null);
+    (value.toLowerCase().startsWith("pt") ? "pt-BR" : null) ||
+    supported.find(code => code.toLowerCase() === value.split("-")[0].toLowerCase()) || null;
   let selected = normalize(requested || "");
   if (selected) {
     try { localStorage.setItem("ipe-language", selected); } catch (_) {}

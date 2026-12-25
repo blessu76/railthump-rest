@@ -241,7 +241,7 @@ TASKS = {
         "seconds": "{n} sec",
         "endless": "Endless Rush",
         "note": "Three timed missions and Endless Rush.",
-        "ready": "Hit crates. Steer clear of rocks.",
+        "ready": "Swipe sideways to smash crates. Swipe up to jump over rocks and catch floating gems.",
     },
     "ko": {
         "rank": "미션 {n}",
@@ -253,7 +253,7 @@ TASKS = {
         "seconds": "{n}초",
         "endless": "가속 무한 도전",
         "note": "시간 미션 3개와 가속 무한 도전.",
-        "ready": "상자를 부수고 바위를 피하세요.",
+        "ready": "좌우로 밀어 상자를 한꺼번에 부수세요. 위로 밀어 바위를 넘고 공중 보석을 잡으세요.",
     },
     "ja": {
         "rank": "ミッション {n}",
@@ -265,7 +265,7 @@ TASKS = {
         "seconds": "{n}秒",
         "endless": "無限ラッシュ",
         "note": "時間制限ミッション3つと無限ラッシュ。",
-        "ready": "木箱を壊して岩を避けよう。",
+        "ready": "左右にスワイプして木箱を一気に壊そう。上にスワイプすると岩を飛び越えて空中の宝石を取れるよ。",
     },
     "zh-Hant": {
         "rank": "任務 {n}",
@@ -277,7 +277,7 @@ TASKS = {
         "seconds": "{n} 秒",
         "endless": "加速無盡挑戰",
         "note": "三個限時任務與加速無盡挑戰。",
-        "ready": "打破木箱，避開岩石。",
+        "ready": "左右滑動撞破整排木箱。向上滑動跳過岩石，收集空中的寶石。",
     },
     "es": {
         "rank": "Misión {n}",
@@ -289,7 +289,7 @@ TASKS = {
         "seconds": "{n} s",
         "endless": "Carrera sin fin",
         "note": "Tres misiones cronometradas y carrera sin fin.",
-        "ready": "Rompe cajas y evita las rocas.",
+        "ready": "Desliza a los lados para romper cajas y hacia arriba para saltar rocas y atrapar gemas en el aire.",
     },
     "pt-BR": {
         "rank": "Missão {n}",
@@ -301,7 +301,7 @@ TASKS = {
         "seconds": "{n} s",
         "endless": "Corrida sem fim",
         "note": "Três missões com tempo e corrida sem fim.",
-        "ready": "Quebre caixas e evite as rochas.",
+        "ready": "Deslize para os lados para quebrar caixas e para cima para saltar sobre pedras e pegar gemas no ar.",
     },
     "fr": {
         "rank": "Mission {n}",
@@ -313,7 +313,7 @@ TASKS = {
         "seconds": "{n} s",
         "endless": "Course sans fin",
         "note": "Trois missions chronométrées et une course sans fin.",
-        "ready": "Brisez les caisses et évitez les rochers.",
+        "ready": "Balayez de côté pour briser les caisses et vers le haut pour franchir les rochers et attraper les gemmes en vol.",
     },
     "de": {
         "rank": "Mission {n}",
@@ -325,7 +325,7 @@ TASKS = {
         "seconds": "{n} Sek.",
         "endless": "Endlosfahrt",
         "note": "Drei Zeitmissionen und eine Endlosfahrt.",
-        "ready": "Zerstöre Kisten und meide Felsen.",
+        "ready": "Wische seitwärts, um Kisten zu knacken. Wische hoch, um über Felsen zu springen und schwebende Edelsteine zu fangen.",
     },
     "id": {
         "rank": "Misi {n}",
@@ -337,7 +337,7 @@ TASKS = {
         "seconds": "{n} dtk",
         "endless": "Laju Tanpa Akhir",
         "note": "Tiga misi berbatas waktu dan laju tanpa akhir.",
-        "ready": "Pecahkan peti dan hindari batu.",
+        "ready": "Geser ke samping untuk memecah peti. Geser ke atas untuk melompati batu dan meraih permata di udara.",
     },
     "th": {
         "rank": "ภารกิจ {n}",
@@ -349,7 +349,7 @@ TASKS = {
         "seconds": "{n} วิ",
         "endless": "วิ่งไม่สิ้นสุด",
         "note": "สามภารกิจจับเวลาและการวิ่งไม่สิ้นสุด",
-        "ready": "ทำลายลังและหลบหิน",
+        "ready": "ปัดด้านข้างเพื่อชนลังทั้งแถว ปัดขึ้นเพื่อกระโดดข้ามหินและเก็บอัญมณีกลางอากาศ",
     },
     "vi": {
         "rank": "Nhiệm vụ {n}",
@@ -361,7 +361,7 @@ TASKS = {
         "seconds": "{n} giây",
         "endless": "Đường Đua Vô Tận",
         "note": "Ba nhiệm vụ tính giờ và đường đua vô tận.",
-        "ready": "Đập thùng và tránh đá.",
+        "ready": "Vuốt ngang để phá thùng. Vuốt lên để nhảy qua đá và nhặt đá quý trên không.",
     },
     "tr": {
         "rank": "Görev {n}",
@@ -373,7 +373,7 @@ TASKS = {
         "seconds": "{n} sn",
         "endless": "Sonsuz Koşu",
         "note": "Üç süreli görev ve sonsuz koşu.",
-        "ready": "Sandıkları kır, kayalardan kaç.",
+        "ready": "Sandıkları kırmak için yana, kayaları aşıp havadaki mücevherleri toplamak için yukarı kaydır.",
     },
 }
 
