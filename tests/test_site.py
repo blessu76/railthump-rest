@@ -97,6 +97,70 @@ class SiteTest(unittest.TestCase):
                 self.assertTrue(meta_content(html, name="description"), (lang, page))
                 self.assertTrue(title_of(html), (lang, page))
 
+    # --- mission facst and localized screen copy (see build_site.MISSIONS) ---
+
+    def test_mission_goals_match_the_app_numbers_in_every_language(self):
+        # lib/game/run.dart: crates(45, 27) · streak(60, 16) · dodge(75, 28).
+        self.assertEqual([(m["goal"], m["count"], m["seconds"]) for m in site.MISSIONS],
+                         [("crates", 27, 45), ("streak", 16, 60), ("dodge", 28, 75)])
+        for lang in languages.SUPPORTED:
+            label1 = site.mission_label(lang, site.MISSIONS[0])
+            label2 = site.mission_label(lang, site.MISSIONS[1])
+            label3 = site.mission_label(lang, site.MISSIONS[2])
+            self.assertIn("27", label1, lang)
+            self.assertIn("45", label1, lang)
+            self.assertIn("16", label2, lang)
+            self.assertIn("60", label2, lang)
+            self.assertIn("28", label3, lang)
+            self.assertIn("75", label3, lang)
+            for label in (label1, label2, label3):
+                self.assertNotIn("36", label, lang)
+
+    def test_figcaptions_and_play_page_carry_the_real_numbers(self):
+        for lang in languages.SUPPORTED:
+            home = self.files[site.route(lang)[1:] + "index.html"].decode()
+            captions = re.findall(r"<figcaption>(.*?)</figcaption>", home)
+            self.assertEqual(len(captions), 3, lang)
+            for cap, mission in zip(captions, site.MISSIONS, strict=True):
+                self.assertIn(str(mission["count"]), cap, (lang, cap))
+                self.assertIn(str(mission["seconds"]), cap, (lang, cap))
+            self.assertNotIn("36 crates", home, lang)
+            play = self.files[site.route(lang, "play")[1:] + "index.html"].decode()
+            for mission in site.MISSIONS:
+                self.assertIn(str(mission["count"]), play, (lang, mission))
+                self.assertIn(str(mission["seconds"]), play, (lang, mission))
+            for bad in ("36 crates", "36개", "36 個", "36 个"):
+                self.assertNotIn(bad, home, (lang, bad))
+                self.assertNotIn(bad, play, (lang, bad))
+
+    def test_play_page_has_the_localized_how_to_play(self):
+        for lang in languages.SUPPORTED:
+            play = html_unescape(self.files[site.route(lang, "play")[1:] + "index.html"].decode())
+            ready = site.TASKS[lang]["ready"]
+            self.assertIn(ready, play, lang)
+            # the endless card copy is present too
+            self.assertIn(site.TASKS[lang]["endless"], play, lang)
+            # the honest "web play is not ready" note stays
+            self.assertIn(site.copy_for(lang)["play"], play, lang)
+
+    def test_non_english_pages_have_no_english_fixed_screen_copy(self):
+        # de/fr use "Mission" as their own word, so only check the phrases that
+        # are unambiguously English leftovers.
+        leftover = ("crates", "near-misses", "How to play", "Coming soon",
+                    "Hit crates", "Steer clear", "Back to the home page",
+                    "rolled off the rails", "How to play")
+        for lang in languages.SUPPORTED:
+            if lang == "en":
+                continue
+            for page in site.PAGES:
+                path = site.route(lang, page)[1:] + "index.html"
+                text = re.sub(r"<[^>]+>", " ", html_unescape(self.files[path].decode()))
+                for phrase in leftover:
+                    self.assertNotIn(phrase, text, (lang, page, phrase))
+                # "Language" is the English label; the app localizes it.
+                if lang not in ("de",):  # de "Sprache"; none kept as English
+                    self.assertNotIn("Language", text, (lang, page))
+
     def test_brand_matches_app_title_per_language(self):
         for lang in languages.SUPPORTED:
             self.assertEqual(site.copy_for(lang)["brand"], APP_TITLES[lang], lang)

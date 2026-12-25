@@ -225,6 +225,166 @@ COPY = {
     },
 }
 
+# Mission/endless wording copied verbatim from the app's ARB files
+# (lib/l10n/app_<locale>.arb: rank, missions, language, crates, streak, dodge,
+# seconds, endless, note, ready). The counts are the app's real goals from
+# lib/game/run.dart (crates(45, 27), streak(60, 16), dodge(75, 28)); endless
+# has no time limit.
+TASKS = {
+    "en": {
+        "rank": "Mission {n}",
+        "missions": "Missions",
+        "language": "Language",
+        "crates": "Break {count} crates",
+        "streak": "Hit 16 crates in a row",
+        "dodge": "Skim past 28 rocks",
+        "seconds": "{n} sec",
+        "endless": "Endless Rush",
+        "note": "Three timed missions and Endless Rush.",
+        "ready": "Hit crates. Steer clear of rocks.",
+    },
+    "ko": {
+        "rank": "미션 {n}",
+        "missions": "미션",
+        "language": "언어",
+        "crates": "상자 {count}개 부수기",
+        "streak": "상자 16연속 타격",
+        "dodge": "아슬아슬한 회피 28회",
+        "seconds": "{n}초",
+        "endless": "가속 무한 도전",
+        "note": "시간 미션 3개와 가속 무한 도전.",
+        "ready": "상자를 부수고 바위를 피하세요.",
+    },
+    "ja": {
+        "rank": "ミッション {n}",
+        "missions": "ミッション",
+        "language": "言語",
+        "crates": "木箱を{count}個壊す",
+        "streak": "16列連続で木箱を壊す",
+        "dodge": "岩を28回かすめる",
+        "seconds": "{n}秒",
+        "endless": "無限ラッシュ",
+        "note": "時間制限ミッション3つと無限ラッシュ。",
+        "ready": "木箱を壊して岩を避けよう。",
+    },
+    "zh-Hant": {
+        "rank": "任務 {n}",
+        "missions": "任務",
+        "language": "語言",
+        "crates": "打破 {count} 個木箱",
+        "streak": "連續打破 16 排木箱",
+        "dodge": "擦身閃過 28 次",
+        "seconds": "{n} 秒",
+        "endless": "加速無盡挑戰",
+        "note": "三個限時任務與加速無盡挑戰。",
+        "ready": "打破木箱，避開岩石。",
+    },
+    "es": {
+        "rank": "Misión {n}",
+        "missions": "Misiones",
+        "language": "Idioma",
+        "crates": "Rompe {count} cajas",
+        "streak": "Rompe cajas en 16 filas seguidas",
+        "dodge": "Esquiva 28 rocas por poco",
+        "seconds": "{n} s",
+        "endless": "Carrera sin fin",
+        "note": "Tres misiones cronometradas y carrera sin fin.",
+        "ready": "Rompe cajas y evita las rocas.",
+    },
+    "pt-BR": {
+        "rank": "Missão {n}",
+        "missions": "Missões",
+        "language": "Idioma",
+        "crates": "Quebre {count} caixas",
+        "streak": "Quebre caixas em 16 fileiras seguidas",
+        "dodge": "Desvie por pouco 28 vezes",
+        "seconds": "{n} s",
+        "endless": "Corrida sem fim",
+        "note": "Três missões com tempo e corrida sem fim.",
+        "ready": "Quebre caixas e evite as rochas.",
+    },
+    "fr": {
+        "rank": "Mission {n}",
+        "missions": "Missions",
+        "language": "Langue",
+        "crates": "Brisez {count} caisses",
+        "streak": "Brisez des caisses sur 16 rangées de suite",
+        "dodge": "Frôlez 28 rochers",
+        "seconds": "{n} s",
+        "endless": "Course sans fin",
+        "note": "Trois missions chronométrées et une course sans fin.",
+        "ready": "Brisez les caisses et évitez les rochers.",
+    },
+    "de": {
+        "rank": "Mission {n}",
+        "missions": "Missionen",
+        "language": "Sprache",
+        "crates": "Zerstöre {count} Kisten",
+        "streak": "Zerstöre Kisten in 16 Reihen in Folge",
+        "dodge": "Weiche 28 Felsen knapp aus",
+        "seconds": "{n} Sek.",
+        "endless": "Endlosfahrt",
+        "note": "Drei Zeitmissionen und eine Endlosfahrt.",
+        "ready": "Zerstöre Kisten und meide Felsen.",
+    },
+    "id": {
+        "rank": "Misi {n}",
+        "missions": "Misi",
+        "language": "Bahasa",
+        "crates": "Pecahkan {count} peti",
+        "streak": "Pecahkan peti di 16 baris beruntun",
+        "dodge": "Hindari batu dari dekat 28 kali",
+        "seconds": "{n} dtk",
+        "endless": "Laju Tanpa Akhir",
+        "note": "Tiga misi berbatas waktu dan laju tanpa akhir.",
+        "ready": "Pecahkan peti dan hindari batu.",
+    },
+    "th": {
+        "rank": "ภารกิจ {n}",
+        "missions": "ภารกิจ",
+        "language": "ภาษา",
+        "crates": "ทำลายลัง {count} ใบ",
+        "streak": "ทำลายลัง 16 แถวติดต่อกัน",
+        "dodge": "หลบหินแบบเฉียด 28 ครั้ง",
+        "seconds": "{n} วิ",
+        "endless": "วิ่งไม่สิ้นสุด",
+        "note": "สามภารกิจจับเวลาและการวิ่งไม่สิ้นสุด",
+        "ready": "ทำลายลังและหลบหิน",
+    },
+    "vi": {
+        "rank": "Nhiệm vụ {n}",
+        "missions": "Nhiệm vụ",
+        "language": "Ngôn ngữ",
+        "crates": "Đập vỡ {count} thùng",
+        "streak": "Đập thùng 16 hàng liên tiếp",
+        "dodge": "Lách sát đá 28 lần",
+        "seconds": "{n} giây",
+        "endless": "Đường Đua Vô Tận",
+        "note": "Ba nhiệm vụ tính giờ và đường đua vô tận.",
+        "ready": "Đập thùng và tránh đá.",
+    },
+    "tr": {
+        "rank": "Görev {n}",
+        "missions": "Görevler",
+        "language": "Dil",
+        "crates": "{count} sandık kır",
+        "streak": "16 sıra boyunca sandık kır",
+        "dodge": "28 kayayı teğet geç",
+        "seconds": "{n} sn",
+        "endless": "Sonsuz Koşu",
+        "note": "Üç süreli görev ve sonsuz koşu.",
+        "ready": "Sandıkları kır, kayalardan kaç.",
+    },
+}
+
+# Real per-mission goals, straight from lib/game/run.dart:
+# crates(45, 27) · streak(60, 16) · dodge(75, 28). Endless Rush has no time limit.
+MISSIONS = (
+    {"rank": 1, "goal": "crates", "count": 27, "seconds": 45},
+    {"rank": 2, "goal": "streak", "count": 16, "seconds": 60},
+    {"rank": 3, "goal": "dodge", "count": 28, "seconds": 75},
+)
+
 # Local, language-neutral compositions made from the app's actual art assets.
 ART = {
     "hero": "public/assets/hero.webp",
@@ -336,7 +496,19 @@ ART_ALT["vi"] = {
 def copy_for(lang):
     c = dict(COPY[lang])
     c["brand"] = BRAND[lang]
+    c["task"] = TASKS[lang]
     return c
+
+
+def mission_label(lang, mission):
+    """The localized one-line goal for a mission, from the app's ARB wording.
+
+    Uses rank + the goal phrase (crates/streak/dodge keep their baked-in 16/28)
+    plus the localized seconds unit. No new facts are invented."""
+    t = TASKS[lang]
+    goal = t[mission["goal"]].replace("{count}", str(mission["count"]))
+    seconds = t["seconds"].replace("{n}", str(mission["seconds"]))
+    return f'{t["rank"].replace("{n}", str(mission["rank"]))} \u00b7 {goal} \u00b7 {seconds}'
 
 
 def route(lang, page=""):
@@ -406,6 +578,10 @@ def page_html(lang, page, c, posts=None):
     navigation = nav_html(lang, c)
 
     if page == "":
+        figcaptions = "".join(
+            f'<figure>{art_block(lang, key, "art-scene")}'
+            f'<figcaption>{esc(mission_label(lang, m))}</figcaption></figure>'
+            for key, m in zip(("scene1", "scene2", "scene3"), MISSIONS, strict=True))
         body = (
             f'<section class="hero"><div>'
             f'<p class="eyebrow">{esc(c["genre"])}</p>'
@@ -415,24 +591,29 @@ def page_html(lang, page, c, posts=None):
             f'<a class="button" href="{route(lang,"play")}">{esc(c["how"])}</a>'
             f'</div>{art_block(lang, "hero")}</section>'
             f'<section class="facts"><h2>{esc(c["how"])}</h2><ul>'
-            f'<li>← &nbsp; {esc(c["menu"])} &nbsp; →</li>'
+            f'<li>{esc(c["task"]["ready"])}</li>'
             f'<li>{esc(c["facts"])}</li>'
             f'<li>{esc(c["modes"])}</li>'
             f'</ul></section>'
             f'<section class="scenes">'
-            f'<h2>{esc(c["facts"])}</h2>'
+            f'<h2>{esc(c["task"]["missions"])}</h2>'
             f'<div class="scene-grid">'
-            f'<figure>{art_block(lang, "scene1", "art-scene")}<figcaption>Mission 1 · 36 crates · 45s</figcaption></figure>'
-            f'<figure>{art_block(lang, "scene2", "art-scene")}<figcaption>Mission 2 · 16-row streak · 60s</figcaption></figure>'
-            f'<figure>{art_block(lang, "scene3", "art-scene")}<figcaption>Mission 3 · 28 near-misses · 75s</figcaption></figure>'
+            f'{figcaptions}'
             f'</div></section>'
             f'<section class="facts"><h2>{esc(c["modes"])}</h2><ul>'
-            f'<li>{esc(c["facts"])}</li>'
-            f'<li>{esc(c["how"])}: {esc(c["coming"])}</li>'
+            f'<li>{esc(c["task"]["endless"])}</li>'
+            f'<li>{esc(c["task"]["note"])}</li>'
             f'</ul></section>'
         )
     elif page == "play":
+        missions = "".join(
+            f'<li>{esc(mission_label(lang, m))}</li>' for m in MISSIONS)
         body = (f'<article class="document"><h1>{esc(title)}</h1>'
+                f'<p>{esc(c["task"]["ready"])}</p>'
+                f'<ul>'
+                f'<li>{esc(c["task"]["endless"])}</li>'
+                f'{missions}'
+                f'</ul>'
                 f'<p>{esc(c["play"])}</p>'
                 f'<p><span class="badge">{esc(c["coming"])}</span></p></article>')
     elif page == "journal":
@@ -454,13 +635,12 @@ def page_html(lang, page, c, posts=None):
                 f'<p>This website and the Railthump app are covered by ipe\'s company-wide '
                 f'{esc(label)}.</p>'
                 f'<p><a class="button" href="{target}">{esc(label)} ↗</a></p>'
-                f'<h2>{esc(COPY[lang].get("menu",""))}</h2>'
                 f'<p><a href="mailto:{CONTACT}">{CONTACT}</a></p></article>')
     return (
         f'<!doctype html><html lang="{lang}"><head>{head_common(lang, page, full_title, desc, urls)}</head>'
         f'<body><header><a class="brand" href="{route(lang)}">● {esc(c["brand"])}</a>'
         f'<nav>{navigation}</nav>'
-        f'<label class="sr-only" for="language">Language</label>'
+        f'<label class="sr-only" for="language">{esc(c["task"]["language"])}</label>'
         f'<select id="language">{options}</select></header>'
         f'<main>{body}</main>'
         f'<footer><span>ipe Studio</span>{navigation}</footer></body></html>')

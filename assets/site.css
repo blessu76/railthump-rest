@@ -29,7 +29,7 @@ h1,h2,p,li,figcaption{overflow-wrap:anywhere}
 :lang(ko) body{word-break:keep-all;overflow-wrap:anywhere}
 .facts,.document{background:var(--surface);border:1px solid var(--line);border-radius:1.5rem;box-shadow:0 .5rem 1.5rem #31253f0d;padding:clamp(1.25rem,4vw,2.5rem);margin:1.5rem 0}
 .facts h2{color:var(--plum)}
-.facts ul{display:flex;gap:2rem;flex-wrap:wrap;padding-left:1.3rem}
+.facts ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem 2rem;padding-left:1.3rem}
 .document{max-width:760px;margin:2rem auto;min-height:40vh}
 .document h1{font-size:clamp(1.8rem,5vw,3rem)}
 .document h2{color:var(--plum)}
