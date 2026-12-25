@@ -234,6 +234,13 @@ class SiteTest(unittest.TestCase):
     def test_public_has_no_working_source_images(self):
         self.assertEqual(list((ROOT / "public").rglob("*-work.png")), [])
 
+    def test_og_image_is_compact_1200_by_630_png(self):
+        data = (ROOT / "public/assets/og-image.png").read_bytes()
+        self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+        dimensions = (int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big"))
+        self.assertEqual(dimensions, (1200, 630))
+        self.assertLessEqual(len(data), 300 * 1024)
+
     def test_no_ad_external_scripts_or_analytics(self):
         for lang in languages.SUPPORTED:
             html = self.files[site.route(lang)[1:] + "index.html"].decode()
