@@ -193,14 +193,46 @@ class SiteTest(unittest.TestCase):
         html = self.files["journal/index.html"].decode()
         self.assertIn(site.COPY["en"]["empty"], html)
 
-    def test_placeholder_art_is_font_free_and_localized(self):
+    def test_real_art_is_localized_and_sized(self):
+        art_keys = {"hero", "scene1", "scene2", "scene3", "og"}
         self.assertEqual(set(site.ART_ALT), set(languages.SUPPORTED))
         for lang in languages.SUPPORTED:
+            self.assertEqual(set(site.ART_ALT[lang]), art_keys, lang)
+            self.assertTrue(all(text.strip() for text in site.ART_ALT[lang].values()), lang)
             html = self.files[site.route(lang)[1:] + "index.html"].decode()
-            self.assertIn(f'aria-label="{site.ART_ALT[lang]}"', html, lang)
-            self.assertIn("<svg", html, lang)
-            self.assertNotIn("◌", html, lang)
+            images = [attrs for tag, attrs in Tags(html).tags_seen if tag == "img"]
+            self.assertEqual(len(images), 4, lang)
+            home_keys = ("hero", "scene1", "scene2", "scene3")
+            for key, attrs in zip(home_keys, images, strict=True):
+                width, height = site.ART_SIZE[key]
+                self.assertEqual(attrs.get("alt"), site.ART_ALT[lang][key], (lang, key))
+                self.assertEqual(attrs.get("width"), str(width), (lang, key))
+                self.assertEqual(attrs.get("height"), str(height), (lang, key))
+                self.assertEqual(attrs.get("loading"), "eager" if key == "hero" else "lazy", (lang, key))
+            self.assertEqual(meta_content(html, prop="og:image:alt"), site.ART_ALT[lang]["og"], lang)
+            self.assertNotIn("<svg", html, lang)
         self.assertNotEqual(site.ART_ALT["en"], site.ART_ALT["ko"])
+
+    def test_referenced_images_exist_and_are_not_empty(self):
+        for key, rel in site.ART.items():
+            path = ROOT / rel
+            self.assertTrue(path.is_file(), (key, rel))
+            self.assertGreater(path.stat().st_size, 0, (key, rel))
+            self.assertIn("assets/" + Path(rel).name, self.files, key)
+        for name, data in self.files.items():
+            if not name.endswith(".html"):
+                continue
+            for tag, attrs in Tags(data.decode()).tags_seen:
+                if tag != "img":
+                    continue
+                src = attrs.get("src", "").split("?", 1)[0]
+                self.assertTrue(src.startswith("/assets/"), (name, src))
+                path = ROOT / "public" / src.lstrip("/")
+                self.assertTrue(path.is_file(), (name, src))
+                self.assertGreater(path.stat().st_size, 0, (name, src))
+
+    def test_public_has_no_working_source_images(self):
+        self.assertEqual(list((ROOT / "public").rglob("*-work.png")), [])
 
     def test_no_ad_external_scripts_or_analytics(self):
         for lang in languages.SUPPORTED:

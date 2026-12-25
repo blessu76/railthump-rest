@@ -225,39 +225,112 @@ COPY = {
     },
 }
 
-# Picture slots for the design member's next pass. Files are optional; a missing
-# file renders the font-free placeholder glyph below instead of a broken image.
+# Local, language-neutral compositions made from the app's actual art assets.
 ART = {
-    "hero": "public/assets/hero.png",
-    "scene1": "public/assets/scene-mission.png",
-    "scene2": "public/assets/scene-endless.png",
-    "scene3": "public/assets/scene-result.png",
+    "hero": "public/assets/hero.webp",
+    "scene1": "public/assets/scene-mission.webp",
+    "scene2": "public/assets/scene-endless.webp",
+    "scene3": "public/assets/scene-chain.webp",
     "icon": "public/assets/favicon-32.png",
     "og": "public/assets/og-image.png",
     "apple": "public/assets/apple-touch-icon.png",
 }
 
-ART_ALT = {
-    "en": "Railthump art placeholder",
-    "ko": "쿵쿵 광차 임시 그림",
-    "ja": "Railthump 仮アート",
-    "zh-Hant": "咚咚礦車 臨時插圖",
-    "es": "Ilustración provisional de Railthump",
-    "pt-BR": "Arte provisória de Railthump",
-    "fr": "Illustration provisoire de Railthump",
-    "de": "Vorläufige Railthump-Grafik",
-    "id": "Gambar sementara Railthump",
-    "th": "ภาพชั่วคราวของ Railthump",
-    "vi": "Hình tạm thời của Railthump",
-    "tr": "Railthump geçici görseli",
+ART_SIZE = {
+    "hero": (1000, 1000),
+    "scene1": (960, 720),
+    "scene2": (960, 720),
+    "scene3": (960, 720),
 }
 
-# Font-free SVG placeholders (shape only, so labels never depend on a font).
-ART_GLYPH = ('<svg viewBox="0 0 320 200" aria-hidden="true">'
- '<rect x="30" y="40" width="70" height="70" rx="8" fill="none" stroke="currentColor" stroke-width="6"/>'
- '<path d="M30 40 100 110 M100 40 30 110" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>'
- '<path d="M210 110 245 50 300 70 288 118 218 120Z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>'
- '<path d="M0 150 H320 M0 178 H320" stroke="currentColor" stroke-width="6" stroke-dasharray="18 12"/></svg>')
+ART_ALT = {
+    "en": {
+        "hero": "A blue mine cart charging through an orange canyon.",
+        "scene1": "A goggle-wearing bear in a cart beside a wooden crate in a lantern-lit cavern.",
+        "scene2": "A blue mine cart racing toward a rock in a bright orange canyon.",
+        "scene3": "A dizzy cart, wooden crates, and a rock inside a glowing mine tunnel.",
+        "og": "A blue mine cart, wooden crates, and a rock in an orange, lantern-lit cavern.",
+    },
+    "ko": {
+        "hero": "주황색 협곡을 힘차게 달리는 파란 광차.",
+        "scene1": "랜턴이 밝힌 동굴에서 나무 상자 옆을 달리는 고글을 쓴 곰의 광차.",
+        "scene2": "밝은 주황색 협곡에서 바위를 향해 질주하는 파란 광차.",
+        "scene3": "빛나는 광산 갱도 안의 어지러운 광차와 나무 상자, 바위.",
+        "og": "주황색 랜턴 조명이 있는 동굴 속 파란 광차와 나무 상자, 바위.",
+    },
+    "ja": {
+        "hero": "オレンジ色の峡谷を力強く進む青いトロッコ。",
+        "scene1": "ランプに照らされた洞窟で、木箱のそばを走るゴーグルを着けたクマのトロッコ。",
+        "scene2": "明るいオレンジ色の峡谷で岩に向かって疾走する青いトロッコ。",
+        "scene3": "輝く鉱山の坑道にある、目を回したトロッコと木箱、岩。",
+        "og": "オレンジ色のランプに照らされた洞窟にある青いトロッコと木箱、岩。",
+    },
+    "zh-Hant": {
+        "hero": "藍色礦車在橘色峽谷中全力奔馳。",
+        "scene1": "戴護目鏡的熊搭著礦車，經過燈籠照亮的洞穴裡的木箱。",
+        "scene2": "藍色礦車在明亮的橘色峽谷中朝岩石疾馳。",
+        "scene3": "閃亮礦坑隧道裡頭暈的礦車、木箱與岩石。",
+        "og": "橘色燈籠照亮的洞穴裡，有藍色礦車、木箱與岩石。",
+    },
+    "es": {
+        "hero": "Una vagoneta azul avanza con fuerza por un cañón naranja.",
+        "scene1": "Un oso con gafas pasa en su vagoneta junto a una caja de madera en una caverna iluminada por faroles.",
+        "scene2": "Una vagoneta azul corre hacia una roca en un luminoso cañón naranja.",
+        "scene3": "Una vagoneta mareada, cajas de madera y una roca dentro de un túnel de mina brillante.",
+        "og": "Una vagoneta azul, cajas de madera y una roca en una caverna naranja iluminada por faroles.",
+    },
+    "pt-BR": {
+        "hero": "Um carrinho de mina azul avança com força por um cânion laranja.",
+        "scene1": "Um urso de óculos passa de carrinho por uma caixa de madeira em uma caverna iluminada por lanternas.",
+        "scene2": "Um carrinho de mina azul corre em direção a uma rocha em um cânion laranja e iluminado.",
+        "scene3": "Um carrinho tonto, caixas de madeira e uma rocha dentro de um túnel de mina brilhante.",
+        "og": "Um carrinho de mina azul, caixas de madeira e uma rocha em uma caverna laranja iluminada por lanternas.",
+    },
+    "fr": {
+        "hero": "Un wagonnet bleu fonce dans un canyon orange.",
+        "scene1": "Un ours à lunettes passe en wagonnet près d'une caisse en bois dans une caverne éclairée par des lanternes.",
+        "scene2": "Un wagonnet bleu fonce vers un rocher dans un canyon orange lumineux.",
+        "scene3": "Un wagonnet étourdi, des caisses en bois et un rocher dans une galerie de mine lumineuse.",
+        "og": "Un wagonnet bleu, des caisses en bois et un rocher dans une caverne orange éclairée par des lanternes.",
+    },
+    "de": {
+        "hero": "Eine blaue Lore rast kraftvoll durch eine orangefarbene Schlucht.",
+        "scene1": "Ein Bär mit Schutzbrille fährt in seiner Lore an einer Holzkiste in einer lampionsbeleuchteten Höhle vorbei.",
+        "scene2": "Eine blaue Lore rast in einer leuchtend orangefarbenen Schlucht auf einen Felsen zu.",
+        "scene3": "Eine benommene Lore, Holzkisten und ein Fels in einem leuchtenden Minenstollen.",
+        "og": "Eine blaue Lore, Holzkisten und ein Fels in einer orangefarbenen, lampionsbeleuchteten Höhle.",
+    },
+    "id": {
+        "hero": "Kereta tambang biru melaju kencang di ngarai jingga.",
+        "scene1": "Beruang berkacamata pelindung lewat dengan keretanya di samping peti kayu di gua yang disinari lentera.",
+        "scene2": "Kereta tambang biru melaju menuju batu di ngarai jingga yang terang.",
+        "scene3": "Kereta yang pusing, peti kayu, dan batu di dalam terowongan tambang yang bercahaya.",
+        "og": "Kereta tambang biru, peti kayu, dan batu di gua jingga yang disinari lentera.",
+    },
+    "th": {
+        "hero": "รถรางเหมืองสีน้ำเงินแล่นผ่านหุบเขาสีส้มอย่างแข็งแกร่ง",
+        "scene1": "หมีสวมแว่นกลางถ้ำที่มีโคมไฟส่องสว่าง นั่งรถรางผ่านกล่องไม้",
+        "scene2": "รถรางเหมืองสีน้ำเงินแล่นเข้าหาหินก้อนใหญ่ในหุบเขาสีส้มสดใส",
+        "scene3": "รถรางที่เวียนหัว กล่องไม้ และหินในอุโมงค์เหมืองที่เรืองแสง",
+        "og": "รถรางเหมืองสีน้ำเงิน กล่องไม้ และหินในถ้ำสีส้มที่มีโคมไฟส่องสว่าง",
+    },
+    "vi": "Hình tạm thời của Railthump",
+    "tr": {
+        "hero": "Mavi bir maden vagonu turuncu bir kanyonda güçlüce ilerliyor.",
+        "scene1": "Fenerlerle aydınlatılan mağarada gözlüklü ayı, vagonuyla tahta sandığın yanından geçiyor.",
+        "scene2": "Mavi maden vagonu aydınlık turuncu kanyonda bir kayaya doğru hızla ilerliyor.",
+        "scene3": "Başı dönen vagon, tahta sandıklar ve kaya, ışıldayan maden tünelinin içinde.",
+        "og": "Turuncu, fenerlerle aydınlatılan mağarada mavi maden vagonu, tahta sandıklar ve kaya.",
+    },
+}
+
+ART_ALT["vi"] = {
+    "hero": "Chiếc xe goòng xanh lao mạnh qua hẻm núi màu cam.",
+    "scene1": "Gấu đeo kính ngồi xe goòng đi qua thùng gỗ trong hang động được đèn lồng chiếu sáng.",
+    "scene2": "Xe goòng xanh lao về phía tảng đá trong hẻm núi màu cam rực rỡ.",
+    "scene3": "Xe goòng chóng mặt, những thùng gỗ và tảng đá trong đường hầm mỏ sáng rực.",
+    "og": "Xe goòng xanh, thùng gỗ và tảng đá trong hang động màu cam được đèn lồng chiếu sáng.",
+}
 
 
 def copy_for(lang):
@@ -277,13 +350,15 @@ def legal_url(lang, page):
     return base
 
 
-def art_block(lang, key, css_class="art-placeholder"):
+def art_block(lang, key, css_class="art-hero"):
     path = ROOT / ART[key]
-    if path.is_file():
-        rel = "/" + ART[key].removeprefix("public/")
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
-        return f'<img class="{css_class}" src="{rel}?v={digest}" alt="{esc(ART_ALT[lang])}">'
-    return f'<div class="{css_class}" role="img" aria-label="{esc(ART_ALT[lang])}">{ART_GLYPH}<small>RAILTHUMP · ART PREVIEW</small></div>'
+    rel = "/" + ART[key].removeprefix("public/")
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+    width, height = ART_SIZE[key]
+    loading = "eager" if key == "hero" else "lazy"
+    priority = ' fetchpriority="high"' if key == "hero" else ""
+    return (f'<img class="{css_class}" src="{rel}?v={digest}" alt="{esc(ART_ALT[lang][key])}" '
+            f'width="{width}" height="{height}" loading="{loading}" decoding="async"{priority}>')
 
 
 def head_common(lang, page, title, desc, urls):
@@ -300,6 +375,7 @@ def head_common(lang, page, title, desc, urls):
             f'<meta property="og:title" content="{esc(title)}">'
             f'<meta property="og:description" content="{esc(seo.meta_desc(desc))}">'
             f'<meta property="og:image" content="{BASE}/assets/og-image.png?v={og}">'
+            f'<meta property="og:image:alt" content="{esc(ART_ALT[lang]["og"])}">'
             f'<meta name="twitter:card" content="summary_large_image">'
             f'<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v={favicon}">'
             f'<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v={apple}">'
