@@ -1,0 +1,223 @@
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import unittest
+from html import unescape as html_unescape
+from html.parser import HTMLParser
+from pathlib import Path
+from xml.etree import ElementTree
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import build_site as site
+from ipe_web_kit import languages
+
+# The game's name per language, pinned here as the app's ARB "title"
+# (foundry-f039 commit d3400ee, lib/l10n/app_<locale>.arb). A drift fails the test.
+APP_TITLES = {
+    "en": "Railthump",
+    "ko": "쿵쿵 광차",
+    "ja": "クンクン・トロッコ",
+    "zh-Hant": "咚咚礦車",
+    "es": "Kungkung, la vagoneta",
+    "pt-BR": "Kungkung, o carrinho",
+    "fr": "Kungkung, le wagonnet",
+    "de": "Kungkung Minenlore",
+    "id": "Kungkung Kereta Tambang",
+    "th": "คุงคุง รถรางเหมือง",
+    "vi": "Kungkung Xe Mỏ",
+    "tr": "Kungkung Maden Vagonu",
+}
+
+# Strings that must never appear again now that this site is Railthump, not Deepaw.
+FORBIDDEN = (
+    "deepaw", "꾹꾹", "두더지", "maulwurf", "taupe", "topo", "toupeira",
+    "鼴鼠", "两个", "モグラ", "ipe.haven", "game center", "icloud",
+    "play games", "leaderboard", "순위표", "랭킹",
+)
+
+
+class Tags(HTMLParser):
+    def __init__(self, html):
+        super().__init__()
+        self.tags_seen = []
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        self.tags_seen.append((tag, dict(attrs)))
+
+
+def meta_content(html, name=None, prop=None):
+    for tag, attrs in Tags(html).tags_seen:
+        if tag != "meta":
+            continue
+        if name is not None and attrs.get("name") == name:
+            return attrs.get("content")
+        if prop is not None and attrs.get("property") == prop:
+            return attrs.get("content")
+    return None
+
+
+def title_of(html):
+    return re.search(r"<title>(.*?)</title>", html).group(1)
+
+
+class SiteTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.files = site.expected_files()
+
+    def test_supported_languages_is_twelve(self):
+        self.assertEqual(len(languages.SUPPORTED), 12)
+        self.assertEqual(set(site.BRAND), set(languages.SUPPORTED))
+        self.assertEqual(set(site.COPY), set(languages.SUPPORTED))
+
+    def test_every_language_has_five_routes(self):
+        self.assertEqual(site.PAGES, ("", "play", "journal", "privacy", "terms"))
+        for lang in languages.SUPPORTED:
+            for page in site.PAGES:
+                path = site.route(lang, page)[1:] + "index.html"
+                self.assertIn(path, self.files, path)
+
+    def test_html_lang_canonical_alternates_title_description(self):
+        for lang in languages.SUPPORTED:
+            for page in site.PAGES:
+                path = site.route(lang, page)[1:] + "index.html"
+                html = self.files[path].decode()
+                html_langs = [a.get("lang") for t, a in Tags(html).tags_seen if t == "html"]
+                self.assertIn(lang, html_langs, (lang, page))
+                canonical = [a.get("href") for t, a in Tags(html).tags_seen
+                             if t == "link" and "canonical" in (a.get("rel") or "").split()]
+                self.assertEqual(canonical, [f"https://railthump.ipe.rest{site.route(lang, page)}"], (lang, page))
+                alternates = {a.get("hreflang") for t, a in Tags(html).tags_seen
+                              if t == "link" and "alternate" in (a.get("rel") or "").split()}
+                self.assertEqual(alternates, set(languages.SUPPORTED) | {"x-default"}, (lang, page))
+                self.assertTrue(meta_content(html, name="description"), (lang, page))
+                self.assertTrue(title_of(html), (lang, page))
+
+    def test_brand_matches_app_title_per_language(self):
+        for lang in languages.SUPPORTED:
+            self.assertEqual(site.copy_for(lang)["brand"], APP_TITLES[lang], lang)
+            html = self.files[site.route(lang)[1:] + "index.html"].decode()
+            self.assertIn(APP_TITLES[lang], html, lang)
+
+    def test_home_title_never_repeats_brand(self):
+        for lang in languages.SUPPORTED:
+            html = self.files[site.route(lang)[1:] + "index.html"].decode()
+            title = title_of(html)
+            self.assertEqual(title, APP_TITLES[lang], lang)
+            self.assertEqual(meta_content(html, prop="og:title"), title, lang)
+
+    def test_descriptions_are_localized_and_not_english_leftovers(self):
+        en_meta = meta_content(self.files["index.html"].decode(), name="description")
+        self.assertTrue(en_meta)
+        for lang in languages.SUPPORTED:
+            if lang == "en":
+                continue
+            html = self.files[site.route(lang)[1:] + "index.html"].decode()
+            self.assertNotEqual(meta_content(html, name="description"), en_meta, lang)
+            self.assertNotIn(site.COPY["en"]["desc"], html, lang)
+            self.assertNotEqual(site.copy_for(lang)["desc"], site.copy_for("en")["desc"], lang)
+
+    def test_no_deepaw_or_other_game_traces_anywhere(self):
+        for name, data in self.files.items():
+            low = html_unescape(data.decode("utf-8", "replace")).lower()
+            for phrase in FORBIDDEN:
+                self.assertNotIn(phrase, low, (name, phrase))
+        # source too: build script and assets must be clean
+        for rel in ("scripts/build_site.py", "assets/site.css", "assets/site.js"):
+            low = (ROOT / rel).read_text(encoding="utf-8").lower()
+            for phrase in FORBIDDEN:
+                self.assertNotIn(phrase, low, (rel, phrase))
+
+    def test_privacy_and_terms_link_to_company_pages_per_language(self):
+        for lang in languages.SUPPORTED:
+            prefix = "ko" if lang == "ko" else "en"
+            for page in ("privacy", "terms"):
+                html = self.files[site.route(lang, page)[1:] + "index.html"].decode()
+                self.assertIn(f"https://ipe.rest/{prefix}/legal/{page}/", html, (lang, page))
+                self.assertIn("privacy@ipe.rest", html, (lang, page))
+                # the site never hosts its own legal text
+                self.assertNotIn("Effective date", html, (lang, page))
+                self.assertNotIn('class="effective"', html, (lang, page))
+
+    def test_no_store_links_or_fake_social_proof_while_coming_soon(self):
+        for lang in languages.SUPPORTED:
+            for page in site.PAGES:
+                html = self.files[site.route(lang, page)[1:] + "index.html"].decode().lower()
+                for bad in ("apps.apple.com", "play.google.com", "itunes.apple.com",
+                            "testflight", "stars", "downloads", "testers", "평점"):
+                    self.assertNotIn(bad, html, (lang, page, bad))
+
+    def test_404_exists_noindex_home_link_and_not_in_sitemap(self):
+        self.assertIn("404.html", self.files)
+        html = self.files["404.html"].decode()
+        self.assertIn('content="noindex"', html)
+        self.assertIn('href="/"', html)
+        self.assertNotIn(b"404.html", self.files["sitemap.xml"])
+
+    def test_icon_cache_busting_matches_each_file_sha256(self):
+        for icon in ("favicon-32.png", "apple-touch-icon.png", "og-image.png"):
+            sha = hashlib.sha256((ROOT / "public/assets" / icon).read_bytes()).hexdigest()[:12]
+            html = self.files["index.html"].decode()
+            self.assertIn(f"/assets/{icon}?v={sha}", html, icon)
+        css_sha = hashlib.sha256((ROOT / "assets/site.css").read_bytes()).hexdigest()[:12]
+        js_sha = hashlib.sha256((ROOT / "assets/site.js").read_bytes()).hexdigest()[:12]
+        html = self.files["index.html"].decode()
+        self.assertIn(f"/assets/site.css?v={css_sha}", html)
+        self.assertIn(f"/assets/site.js?v={js_sha}", html)
+
+    def test_sitemap_and_robots(self):
+        self.assertIn("robots.txt", self.files)
+        self.assertIn(b"Sitemap: https://railthump.ipe.rest/sitemap.xml", self.files["robots.txt"])
+        # robots.txt is generated by the kit's geo module from geo.json
+        from ipe_web_kit import geo
+        cfg = geo.load(ROOT / "geo.json")
+        self.assertEqual(self.files["robots.txt"], geo.render_robots(cfg).encode())
+        self.assertEqual(geo.check_robots(cfg, self.files["robots.txt"].decode()), [])
+        xml = ElementTree.fromstring(self.files["sitemap.xml"])
+        locs = {el.text for el in xml.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
+        self.assertEqual(len(locs), 12 * len(site.PAGES))
+        self.assertIn("https://railthump.ipe.rest/", locs)
+        self.assertIn("https://railthump.ipe.rest/ko/play/", locs)
+
+    def test_journal_empty_state_is_honest_and_gate_blocks_unreviewed(self):
+        # a draft without 12 editions + Iris review is never published
+        draft = {lang: {"url": f"https://x/{lang}/", "title": "t", "summary": "s",
+                        "body": ["b"], "alt": "a"} for lang in languages.SUPPORTED}
+        from ipe_web_kit import journal
+        self.assertFalse(journal.is_publishable(draft))
+        self.assertIn("journal/index.html", self.files)
+        html = self.files["journal/index.html"].decode()
+        self.assertIn(site.COPY["en"]["empty"], html)
+
+    def test_placeholder_art_is_font_free_and_localized(self):
+        self.assertEqual(set(site.ART_ALT), set(languages.SUPPORTED))
+        for lang in languages.SUPPORTED:
+            html = self.files[site.route(lang)[1:] + "index.html"].decode()
+            self.assertIn(f'aria-label="{site.ART_ALT[lang]}"', html, lang)
+            self.assertIn("<svg", html, lang)
+            self.assertNotIn("◌", html, lang)
+        self.assertNotEqual(site.ART_ALT["en"], site.ART_ALT["ko"])
+
+    def test_no_ad_external_scripts_or_analytics(self):
+        for lang in languages.SUPPORTED:
+            html = self.files[site.route(lang)[1:] + "index.html"].decode()
+            for bad in ("google-analytics", "googletagmanager", "doubleclick",
+                        "fonts.googleapis", "fonts.gstatic", "facebook", "hotjar"):
+                self.assertNotIn(bad, html, (lang, bad))
+
+    def test_cname_and_nojekyll(self):
+        self.assertEqual(self.files["CNAME"], b"railthump.ipe.rest\n")
+        self.assertEqual(self.files[".nojekyll"], b"")
+
+    def test_public_has_no_kit_source_only_the_lock(self):
+        out = subprocess.run(["git", "ls-files", "vendor"], cwd=ROOT,
+                             capture_output=True, text=True).stdout.split()
+        self.assertEqual(out, ["vendor/ipe_web_kit.lock"], out)
+
+
+if __name__ == "__main__":
+    unittest.main()

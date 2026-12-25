@@ -2,3 +2,5 @@
 __pycache__/
 *.pyc
 vendor/ipe_web_kit/
+_kit_v010/
+_room-files/
